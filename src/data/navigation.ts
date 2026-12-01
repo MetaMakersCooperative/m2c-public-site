@@ -28,26 +28,21 @@ export const _navItems: NavItem[] = [
         })),
     },
     {
-        label: "Funding", href: "/sponsorship",
-        submenu: [
-            {
-                label: "Sponsorship",
-                href: `/sponsorship`,
-                priority: 0.7,
-                changes: "monthly"
-            },
-            // {
-            //   label: "Grants",
-            //   href: `/grants`,,
-            //   priority: 0.7, 
-            //   changes: "monthly" 
-            // }
-        ]
+        label: "Sponsorship",
+        href: `/sponsorship`,
+        priority: 0.7,
+        changes: "monthly"
+    },
+    {
+        label: "FAQ",
+        href: "/faq",
+        priority: 0.6,
+        changes: "monthly"
     },
     {
         label: "Contact",
         href: "/contact",
         priority: 0.9,
         changes: "monthly"
-    },
+    }
 ];
