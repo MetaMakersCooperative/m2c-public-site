@@ -2,6 +2,7 @@
 
 import { Box, Button, Card, CardRootProps, HStack, Link as ChakraLink, Text } from "@chakra-ui/react";
 import ExportedImage from "next-image-export-optimizer";
+import EventImage from "./event-image";
 import NextLink from "next/link";
 import { LuCamera, LuCircleDot, LuTicketX } from "react-icons/lu";
 import { EventProps, getEventStatus, isRegistrationOpen } from "@/data/events";
@@ -49,12 +50,13 @@ export default function EventCard({ event, layout = "full", ...props }: EventCar
     >
       <NextLink href={href} aria-label={event.title} tabIndex={-1}>
         <Box position="relative" aspectRatio="16/9" width="100%" overflow="hidden">
-          <ExportedImage
+          <EventImage
             src={cardImage}
             alt={event.title}
-            fill={true}
+            // Event photos always fill the frame; the fit setting applies to the card image.
+            fit={cardImage === event.image ? event.imageFit : "cover"}
             sizes="(max-width: 640px) 100vw, (max-width: 1200px) 50vw, 400px"
-            style={{ objectFit: "cover", filter: past ? "saturate(0.85)" : undefined }}
+            filter={past ? "saturate(0.85)" : undefined}
           />
           <HStack position="absolute" top={2} left={2} right={2} justifyContent="space-between" alignItems="flex-start">
             <TypeBadge event={event} />

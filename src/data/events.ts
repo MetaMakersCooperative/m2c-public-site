@@ -12,6 +12,8 @@ export const EVENT_TIME_ZONE = "America/Toronto";
 
 export type EventType = "class" | "event";
 export type EventStatus = "upcoming" | "in-progress" | "past";
+/** "cover" crops the image to fill its frame; "contain" shows the whole image over a blurred copy of itself. */
+export type ImageFit = "cover" | "contain";
 
 export interface EventSession {
   /** Start time (ms since epoch). */
@@ -20,6 +22,11 @@ export interface EventSession {
   end: number;
   /** Duration in hours. */
   duration: number;
+  /**
+   * False when the start time hasn't been announced: only the date is shown, and the session
+   * counts as running for that whole day (start = midnight, end = the next midnight).
+   */
+  timed: boolean;
 }
 
 export interface EventProps {
@@ -28,6 +35,8 @@ export interface EventProps {
   type: EventType;
   description: string;
   image: string;
+  /** How the card / banner image fills its frame. Defaults to "cover". */
+  imageFit: ImageFit;
   /** Sessions sorted by start time; always at least one. */
   sessions: EventSession[];
   /** Regular price; undefined or 0 means free. */
@@ -49,7 +58,9 @@ interface EventContent {
   type?: string | null;
   description?: string | null;
   image?: string | null;
+  imageFit?: string | null;
   date?: string | null;
+  hideTime?: boolean | null;
   duration?: number | string | null;
   additionalSessions?: { date?: string | null; duration?: number | string | null }[] | null;
   price?: number | string | null;
@@ -127,6 +138,24 @@ export function parseEventDate(value: string | null | undefined): number | undef
   let t = wall - timeZoneOffset(wall);
   t = wall - timeZoneOffset(t);
   return t;
+}
+
+/** True when a Pages CMS date string includes a time of day (e.g. "2026-12-02T18:00"). */
+export function hasEventTime(value: string | null | undefined): boolean {
+  return /^d{4}-d{1,2}-d{1,2}[T ]d{1,2}:d{2}/.test(optionalString(value)?.trim() ?? "");
+}
+
+/** Midnight at the start of the given instant's day in the event time zone. */
+function startOfEventDay(ms: number): number {
+  const w = toWallClock(ms);
+  return parseEventDate(`${w.year}-${w.month}-${w.day}`)!;
+}
+
+/** Midnight at the end of the given instant's day (handles 23/25 hour days around DST changes). */
+function endOfEventDay(ms: number): number {
+  const w = toWallClock(ms);
+  const next = new Date(Date.UTC(w.year, w.month - 1, w.day + 1));
+  return parseEventDate(`${next.getUTCFullYear()}-${next.getUTCMonth() + 1}-${next.getUTCDate()}`)!;
 }
 
 function formatClock(w: WallClock): string {
@@ -268,15 +297,17 @@ function toEventProps(content: EventContent, key: string): EventProps | undefine
   }
 
   const mainDuration = optionalNumber(content.duration) ?? DEFAULT_DURATION_HOURS;
-  const toSession = (start: number, duration: number): EventSession => ({
-    start,
-    duration,
-    end: start + duration * 60 * 60 * 1000,
-  });
-  const sessions = [toSession(firstStart, mainDuration)];
+  const hideTime = content.hideTime === true;
+  const toSession = (start: number, duration: number, timed: boolean): EventSession =>
+    timed
+      ? { start, duration, timed, end: start + duration * 60 * 60 * 1000 }
+      : { start: startOfEventDay(start), duration, timed, end: endOfEventDay(start) };
+  const sessions = [toSession(firstStart, mainDuration, !hideTime && hasEventTime(content.date))];
   for (const s of optionalList(content.additionalSessions) ?? []) {
     const start = parseEventDate(s?.date);
-    if (start !== undefined) sessions.push(toSession(start, optionalNumber(s.duration) ?? mainDuration));
+    if (start !== undefined) {
+      sessions.push(toSession(start, optionalNumber(s.duration) ?? mainDuration, !hideTime && hasEventTime(s.date)));
+    }
   }
   sessions.sort((a, b) => a.start - b.start);
 
@@ -289,6 +320,7 @@ function toEventProps(content: EventContent, key: string): EventProps | undefine
     type: content.type?.toLowerCase() === "event" ? "event" : "class",
     description: optionalString(content.description)?.trim() ?? "",
     image,
+    imageFit: content.imageFit?.toLowerCase() === "contain" ? "contain" : "cover",
     sessions,
     zones: toZones(content.zones),
     soldOut: content.soldOut === true,

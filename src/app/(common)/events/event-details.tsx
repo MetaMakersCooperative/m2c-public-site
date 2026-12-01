@@ -76,7 +76,7 @@ export interface SessionListProps extends StackProps {
   max?: number;
 }
 
-/** One line per session: date, time range and duration. Sessions that have ended are dimmed. */
+/** One line per session: date, time range and duration (date only when the time isn't set). Sessions that have ended are dimmed. */
 export function SessionList({ event, now, max, ...props }: SessionListProps) {
   const shown = max ? event.sessions.slice(0, max) : event.sessions;
   const hidden = event.sessions.length - shown.length;
@@ -105,10 +105,12 @@ export function SessionList({ event, now, max, ...props }: SessionListProps) {
             </Box>
             <Text as="span">
               {formatEventDay(session.start)}
-              <Text as="span" color={done ? undefined : "fg.muted"}>
-                {" · "}
-                {formatEventTimeRange(session.start, session.end)} ({formatDuration(session.duration)})
-              </Text>
+              {session.timed && (
+                <Text as="span" color={done ? undefined : "fg.muted"}>
+                  {" · "}
+                  {formatEventTimeRange(session.start, session.end)} ({formatDuration(session.duration)})
+                </Text>
+              )}
             </Text>
           </HStack>
         );
@@ -122,26 +124,32 @@ export function SessionList({ event, now, max, ...props }: SessionListProps) {
   );
 }
 
-/** "Sat, Dec 5, 2026 · 6 – 8 p.m." for a single line summary. */
+/** The next session's date and, when it's set, its time range. */
 export function SessionSummary({ event, now, ...props }: { event: EventProps; now: number } & StackProps) {
   const next = event.sessions.find((s) => s.end > now) ?? event.sessions[0];
+  const count = event.sessions.length > 1 ? ` · ${event.sessions.length} sessions` : "";
   return (
     <Stack gap={0.5} fontSize="sm" {...props}>
       <HStack gap={2}>
         <Box as="span" color="fg.muted" flexShrink={0}>
           <LuCalendarDays />
         </Box>
-        <Text as="span">{formatEventDay(next.start)}</Text>
-      </HStack>
-      <HStack gap={2} color="fg.muted">
-        <Box as="span" flexShrink={0}>
-          <LuClock />
-        </Box>
         <Text as="span">
-          {formatEventTimeRange(next.start, next.end)}
-          {event.sessions.length > 1 ? ` · ${event.sessions.length} sessions` : ""}
+          {formatEventDay(next.start)}
+          {!next.timed && count}
         </Text>
       </HStack>
+      {next.timed && (
+        <HStack gap={2} color="fg.muted">
+          <Box as="span" flexShrink={0}>
+            <LuClock />
+          </Box>
+          <Text as="span">
+            {formatEventTimeRange(next.start, next.end)}
+            {count}
+          </Text>
+        </HStack>
+      )}
     </Stack>
   );
 }

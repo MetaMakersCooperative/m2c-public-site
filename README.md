@@ -60,6 +60,8 @@ Zones are listed in ascending order of their `order` field. A zone's file name c
 
 Each class or event is one file in `content/events`, named after its slug, and gets a page at `/events/<slug>`. Enter dates as local Windsor time. For a class with several sessions, add the later dates under **Additional sessions**.
 
+If the time hasn't been announced, check **Hide time**: only the date of each session is shown, and the event counts as running all day on each session date. If a tall or narrow card image is cropped too much, set **Image fit** to "Show whole image": the whole image is shown over a blurred copy of itself that fills the rest of the frame.
+
 Cards appear on the Classes page (upcoming first, then past), on the home page (the next 4) and on the page of each zone the event is tagged with. The site works out an event's state in the visitor's browser, so events move from upcoming to in progress to past without a rebuild:
 
 | State | When | Card | Event page |

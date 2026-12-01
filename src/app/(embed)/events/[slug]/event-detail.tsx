@@ -1,11 +1,11 @@
 "use client";
 
 import { Alert, Box, Button, Card, Container, Grid, Heading, HStack, Stack, Text, VStack } from "@chakra-ui/react";
-import ExportedImage from "next-image-export-optimizer";
 import NextLink from "next/link";
 import { LuArrowLeft } from "react-icons/lu";
 import styles from "@/app/(pages)/page.module.css";
 import Section from "@/app/(common)/section";
+import EventImage from "@/app/(common)/events/event-image";
 import {
   EventPrice,
   IN_PROGRESS_PALETTE,
@@ -50,7 +50,7 @@ function EventInfo({ event, now }: { event: EventProps; now: number }) {
     <Box marginTop={HEADER_HEIGHT} className={styles.pageBackground} backgroundColor={{ _light: "#fafafa", _dark: "#0a0a0a" }}>
       <VStack className={styles.pageForeground} backgroundColor={{ _light: "white", _dark: "#111" }} gap={0}>
         <Container position="relative" width="100%" aspectRatio={{ base: 21 / 9, smDown: 16 / 9 }} p={0}>
-          <ExportedImage preload={true} src={event.image} alt={event.title} fill={true} style={{ objectFit: "cover", filter: "brightness(50%)" }} />
+          <EventImage preload={true} src={event.image} alt={event.title} fit={event.imageFit} filter="brightness(50%)" />
           <VStack position="absolute" inset={0} justifyContent="center" px={6} gap={3} textAlign="center">
             <HStack gap={2}>
               <TypeBadge event={event} />

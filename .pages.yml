@@ -286,12 +286,23 @@ content:
         required: true
         options:
           media: images
+      - name: imageFit
+        label: Image fit
+        type: select
+        default: cover
+        description: How the card / banner image fills its frame. Use "Show whole image" for tall or narrow photos that get cropped too much.
+        options:
+          values:
+            - name: cover
+              label: Crop to fill (default)
+            - name: contain
+              label: Show whole image (blurred sides)
       - name: date
         label: Date & start time
         type: date
         required: true
         default: ""
-        description: Local (Windsor) time of the first session.
+        description: Local (Windsor) time of the first session. If the time isn't known yet, check "Hide time" below.
         options:
           time: true
           format: yyyy-MM-dd'T'HH:mm
@@ -303,6 +314,11 @@ content:
         description: Length of each session in hours, e.g. 1.5 for 90 minutes.
         options:
           min: 0.25
+      - name: hideTime
+        label: Hide time
+        type: boolean
+        default: false
+        description: Show only the date of each session, e.g. when the time hasn't been announced. The event counts as running all day on each session date. Date-only values (no time) are also treated this way.
       - name: additionalSessions
         label: Additional sessions
         type: object
