@@ -142,7 +142,7 @@ export function parseEventDate(value: string | null | undefined): number | undef
 
 /** True when a Pages CMS date string includes a time of day (e.g. "2026-12-02T18:00"). */
 export function hasEventTime(value: string | null | undefined): boolean {
-  return /^d{4}-d{1,2}-d{1,2}[T ]d{1,2}:d{2}/.test(optionalString(value)?.trim() ?? "");
+  return /^\d{4}-\d{1,2}-\d{1,2}[T ]\d{1,2}:\d{2}/.test(optionalString(value)?.trim() ?? "");
 }
 
 /** Midnight at the start of the given instant's day in the event time zone. */
