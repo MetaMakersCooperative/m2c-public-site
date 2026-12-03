@@ -5,17 +5,13 @@
   "description": "Make your own Christmas-themed stained glass suncatcher! Choose from two designs, a Christmas tree or a star, each about 6 inches tall. Glass in a range of colours, copper foil, solder and finishing compounds are supplied. Limited to 4 participants.",
   "image": "/images/events/stained-glass-christmas-tree.webp",
   "imageFit": "contain",
-  "date": "2026-12-02T00:00",
+  "date": "2026-12-02T18:30",
   "duration": 3,
-  "hideTime": true,
-  "additionalSessions": [],
-  "price": 105,
-  "memberPrice": 95,
-  "zeffyUrl": "",
+  "hideTime": false,
+  "price": 85,
+  "memberPrice": 75,
   "soldOut": true,
   "zones": [
     "stained-glass"
-  ],
-  "photos": [],
-  "blog": ""
+  ]
 }
